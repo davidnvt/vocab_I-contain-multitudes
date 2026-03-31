@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>IELTS Lexicon Lab • Dynamic Drills</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: linear-gradient(145deg, #f4f9ff 0%, #e9f0fa 100%); padding-bottom: 100px; scroll-behavior: smooth; }
+    .sticky-header {
+      position: sticky; top: 0; background: rgba(10, 35, 66, 0.96); backdrop-filter: blur(10px);
+      color: white; padding: 12px 28px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; z-index: 1000; box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border-bottom: 1px solid rgba(255,200,100,0.5);
+    }
+    .header-info h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+    .header-info p { font-size: 0.8rem; opacity: 0.9; }
+    .header-info a { color: #ffd966; text-decoration: none; font-weight: 500; }
+    .nav-icons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .type-btn {
+      background: rgba(255,255,240,0.18); border: none; padding: 8px 18px; border-radius: 50px;
+      font-weight: 600; color: white; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+      backdrop-filter: blur(4px); display: flex; align-items: center; gap: 8px;
+    }
+    .type-btn i { font-size: 1rem; }
+    .type-btn.active { background: #ffb347; color: #1e2f47; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .type-btn:hover:not(.active) { background: rgba(255,200,100,0.6); transform: translateY(-2px); }
+    .main-container { max-width: 1400px; margin: 30px auto; padding: 0 24px; }
+    .section { display: none; animation: fadeSlide 0.3s ease; }
+    .section.active-section { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
+    .word-bank-sticky {
+      background: #fff7e8; border-radius: 32px; padding: 18px 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+      margin-bottom: 30px; border: 1px solid #ffdfa5; position: sticky; top: 92px; z-index: 99;
+      backdrop-filter: blur(2px); transition: all 0.2s;
+    }
+    .word-bank-title { font-weight: 800; font-size: 1.2rem; margin-bottom: 14px; color: #b45f1b; display: flex; align-items: center; gap: 10px; }
+    .word-bank-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .drag-word {
+      background: linear-gradient(135deg, #2c3e66, #1f2e4a); color: white; padding: 10px 20px;
+      border-radius: 60px; font-weight: 600; font-size: 0.9rem; cursor: grab; transition: 0.15s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1); user-select: none; display: inline-block;
+      border: 1px solid rgba(255,215,0,0.3);
+    }
+    .drag-word:active { cursor: grabbing; }
+    .drag-word.dragging { opacity: 0.4; cursor: grabbing; }
+    .drag-word.used { display: none; }
+    .drag-word:hover { transform: scale(1.02); background: #3e5a8a; box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+    .question-card { background: white; border-radius: 28px; padding: 20px 26px; margin-bottom: 24px; box-shadow: 0 8px 18px rgba(0,0,0,0.05); border-left: 6px solid #ffb347; }
+    .question-text { font-weight: 600; font-size: 1.05rem; margin-bottom: 14px; line-height: 1.4; }
+    .mc-options { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 8px; }
+    .mc-option { background: #f2f5fc; padding: 8px 18px; border-radius: 40px; cursor: pointer; transition: all 0.15s; font-size: 0.9rem; border: 1px solid transparent; }
+    .mc-option:hover { background: #e0e9ff; transform: scale(0.97); border-color: #ffb347; }
+    .feedback-area { margin-top: 16px; border-radius: 20px; padding: 12px 16px; font-size: 0.85rem; }
+    .correct-feedback { background: #e0ffec; color: #1f6e3b; border-left: 5px solid #2ecc71; border-radius: 18px; }
+    .wrong-feedback { background: #ffe6e6; color: #b13b3b; border-left: 5px solid #e74c3c; border-radius: 18px; }
+    .dropzone { background: #fef3e2; border: 2px dashed #ffb85e; border-radius: 24px; padding: 14px 18px; margin: 12px 0 10px; transition: all 0.2s ease; min-height: 72px; font-weight: 500; cursor: pointer; }
+    .dropzone.drag-over { background: #ffe0b5; border: 2px solid #e67e22; transform: scale(1.01); box-shadow: 0 0 0 3px rgba(230,126,34,0.2); }
+    .matched-word-badge { background: #2c6e2f; color: white; display: inline-block; padding: 6px 14px; border-radius: 40px; font-weight: bold; margin-right: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .score-board { background: #1e2f47; display: inline-block; padding: 6px 20px; border-radius: 40px; color: #ffdf80; font-weight: bold; margin-bottom: 20px; font-size: 0.9rem; }
+    footer { text-align: center; margin-top: 50px; color: #4a627a; font-size: 0.8rem; }
+    @media (max-width: 700px) {
+      .sticky-header { flex-direction: column; gap: 10px; text-align: center; top: 0; }
+      .word-bank-sticky { top: 130px; }
+      .drag-word { padding: 8px 16px; font-size: 0.8rem; }
+      .dropzone { padding: 12px; }
+    }
+    .correct-check { animation: bouncePop 0.3s ease; }
+    @keyframes bouncePop { 0% { transform: scale(1); } 50% { transform: scale(1.02); background: #e6ffed; } 100% { transform: scale(1); } }
+  </style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div class="header-info">
+    <h1><i class="fas fa-microscope"></i> IELTS LEXICON LAB</h1>
+    <p>Nguyễn Văn Thắng - 
+      <a href="https://www.facebook.com/nvtielts/" target="_blank"><i class="fab fa-facebook"></i> fb.com/nvtielts</a>
+    </p>
+  </div>
+  <div class="nav-icons" id="navIcons">
+    <button class="type-btn active" data-section="mcq"><i class="fas fa-check-double"></i> MCQs</button>
+    <button class="type-btn" data-section="matching"><i class="fas fa-puzzle-piece"></i> Matching</button>
+    <button class="type-btn" data-section="comp1"><i class="fas fa-file-lines"></i> Comp 1</button>
+    <button class="type-btn" data-section="comp2"><i class="fas fa-file-lines"></i> Comp 2</button>
+    <button class="type-btn" data-section="comp3"><i class="fas fa-file-lines"></i> Comp 3</button>
+    <button class="type-btn" data-section="comp4"><i class="fas fa-file-lines"></i> Comp 4</button>
+  </div>
+</div>
+
+<div class="main-container">
+  <div id="mcqSection" class="section active-section"></div>
+  <div id="matchingSection" class="section"></div>
+  <div id="comp1Section" class="section"></div>
+  <div id="comp2Section" class="section"></div>
+  <div id="comp3Section" class="section"></div>
+  <div id="comp4Section" class="section"></div>
+</div>
+<footer><i class="fas fa-random"></i> Questions & word banks are randomized every time you open a section</footer>
+
+<script>
+  // ----------------------------- VOCABULARY DATABASE (22 items) -----------------------------
+  const vocabDB = [
+    { word: "multitude", definition: "a large number of people or things", meaningVi: "vô số, nhiều", ipa: "/ˈmʌl.tɪ.tjuːd/", synonyms: "crowd, host, myriad" },
+    { word: "microbe", definition: "a microscopic organism", meaningVi: "vi sinh vật", ipa: "/ˈmaɪ.krəʊb/", synonyms: "germ, bacterium, microorganism" },
+    { word: "bacteria", definition: "single-celled microorganisms", meaningVi: "vi khuẩn", ipa: "/bækˈtɪə.ri.ə/", synonyms: "germs, microbes, pathogens" },
+    { word: "outlive", definition: "to live longer than", meaningVi: "sống lâu hơn", ipa: "/ˌaʊtˈlɪv/", synonyms: "survive, outlast" },
+    { word: "invisible", definition: "unable to be seen", meaningVi: "vô hình", ipa: "/ɪnˈvɪz.ə.bəl/", synonyms: "unseen, imperceptible" },
+    { word: "ubiquitous", definition: "present everywhere", meaningVi: "phổ biến khắp nơi", ipa: "/juːˈbɪk.wɪ.təs/", synonyms: "omnipresent, pervasive" },
+    { word: "inhabit", definition: "to live in or occupy", meaningVi: "cư trú", ipa: "/ɪnˈhæb.ɪt/", synonyms: "dwell, reside, occupy" },
+    { word: "absorbing", definition: "extremely interesting", meaningVi: "hấp dẫn, lôi cuốn", ipa: "/əbˈzɔː.bɪŋ/", synonyms: "engrossing, fascinating" },
+    { word: "peril", definition: "serious danger", meaningVi: "hiểm nguy", ipa: "/ˈper.əl/", synonyms: "jeopardy, risk, hazard" },
+    { word: "colony", definition: "group of organisms of same kind living together", meaningVi: "thuộc địa; tập đoàn", ipa: "/ˈkɒl.ə.ni/", synonyms: "settlement, community" },
+    { word: "swallow", definition: "to cause food to go down throat; to accept", meaningVi: "nuốt; chấp nhận", ipa: "/ˈswɒl.əʊ/", synonyms: "ingest, consume" },
+    { word: "adept", definition: "very skilled", meaningVi: "thành thạo", ipa: "/əˈdept/", synonyms: "expert, proficient, masterful" },
+    { word: "bizarre", definition: "very strange or unusual", meaningVi: "kỳ quái", ipa: "/bɪˈzɑːr/", synonyms: "eccentric, weird" },
+    { word: "be teeming with", definition: "to be full of (living things)", meaningVi: "tràn ngập, đầy ắp", ipa: "/biː ˈtiː.mɪŋ wɪð/", synonyms: "abound, swarm with" },
+    { word: "keep something at bay", definition: "to prevent something harmful from approaching", meaningVi: "ngăn chặn, kiểm soát", ipa: "/kiːp sʌmθɪŋ æt beɪ/", synonyms: "repel, hold off" },
+    { word: "exposure", definition: "state of being exposed to something", meaningVi: "sự tiếp xúc, phơi nhiễm", ipa: "/ɪkˈspəʊ.ʒər/", synonyms: "contact, vulnerability" },
+    { word: "allergy", definition: "reaction of immune system to a substance", meaningVi: "dị ứng", ipa: "/ˈæl.ə.dʒi/", synonyms: "hypersensitivity" },
+    { word: "immune", definition: "resistant to infection", meaningVi: "miễn dịch", ipa: "/ɪˈmjuːn/", synonyms: "resistant, protected" },
+    { word: "appealing", definition: "attractive or interesting", meaningVi: "hấp dẫn, thu hút", ipa: "/əˈpiː.lɪŋ/", synonyms: "charming, alluring" },
+    { word: "knack", definition: "a special skill or talent", meaningVi: "tài khéo léo", ipa: "/næk/", synonyms: "gift, aptitude, talent" },
+    { word: "tolerance", definition: "ability to endure or accept", meaningVi: "sự khoan dung, chịu đựng", ipa: "/ˈtɒl.ər.əns/", synonyms: "endurance, open-mindedness" },
+    { word: "manipulate", definition: "to control or influence skillfully", meaningVi: "thao túng, vận dụng", ipa: "/məˈnɪp.jə.leɪt/", synonyms: "handle, exploit, steer" }
+  ];
+  const wordMap = new Map();
+  vocabDB.forEach(entry => { wordMap.set(entry.word.toLowerCase(), entry); });
+
+  // Helper: shuffle array (Fisher-Yates)
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // ---------- FUN & MUSICAL AUDIO FEEDBACK (Web Audio) ----------
+  function playSound(correct) {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+      const now = ctx.currentTime;
+      const gain = ctx.createGain();
+      gain.connect(ctx.destination);
+      if (correct) {
+        // cheerful ascending melody: C5 (523Hz) -> E5 (659Hz)
+        const osc1 = ctx.createOscillator();
+        osc1.frequency.value = 523.25;
+        osc1.type = "sine";
+        osc1.connect(gain);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        osc1.start(now);
+        osc1.stop(now + 0.35);
+        
+        const osc2 = ctx.createOscillator();
+        osc2.frequency.value = 659.25;
+        osc2.type = "sine";
+        osc2.connect(gain);
+        osc2.start(now + 0.12);
+        osc2.stop(now + 0.45);
+        const osc3 = ctx.createOscillator();
+        osc3.frequency.value = 783.99;
+        osc3.type = "sine";
+        osc3.connect(gain);
+        osc3.start(now + 0.25);
+        osc3.stop(now + 0.5);
+      } else {
+        const osc = ctx.createOscillator();
+        osc.frequency.value = 440;
+        osc.type = "triangle";
+        osc.connect(gain);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        osc.start(now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.2);
+        osc.stop(now + 0.25);
+      }
+    } catch(e) { console.log("audio not supported"); }
+  }
+
+  // ------------------------- MCQ SECTION (randomized order) -------------------------
+  function buildMCQ() {
+    const container = document.getElementById("mcqSection");
+    // Base list of words for MCQ (10 words) – shuffle them
+    let selectedWords = ["multitude", "ubiquitous", "adept", "bizarre", "invisible", "peril", "tolerance", "manipulate", "outlive", "immune"];
+    selectedWords = shuffleArray([...selectedWords]);
+    
+    let html = `<div style="margin-bottom:16px;"><span class="score-board"><i class="fas fa-random"></i> Randomized MCQ set</span></div>`;
+    selectedWords.forEach((wordKey, idx) => {
+      const data = wordMap.get(wordKey);
+      if (!data) return;
+      let allOptions = [data.definition];
+      const otherDefs = vocabDB.filter(v => v.word !== wordKey).map(v => v.definition).sort(() => 0.5 - Math.random());
+      for (let i = 0; i < 3; i++) if (otherDefs[i]) allOptions.push(otherDefs[i]);
+      allOptions = shuffleArray(allOptions);
+      const optsHtml = allOptions.map(def => `<div class="mc-option" data-word="${wordKey}" data-def="${def.replace(/"/g, '&quot;')}">${def}</div>`).join('');
+      html += `
+        <div class="question-card" id="mcq-${idx}">
+          <div class="question-text"><i class="fas fa-question-circle"></i> What is the meaning of "<strong style="color:#2c3e66;">${data.word}</strong>"? <span style="font-family: monospace;">${data.ipa}</span></div>
+          <div class="mc-options">${optsHtml}</div>
+          <div class="feedback-area" id="fb-mcq-${idx}"></div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+    document.querySelectorAll('.mc-option').forEach(el => {
+      el.addEventListener('click', (e) => {
+        const word = el.dataset.word;
+        const selectedDef = el.dataset.def;
+        const correctEntry = wordMap.get(word);
+        const isCorrect = (selectedDef === correctEntry.definition);
+        const fbDiv = document.getElementById(`fb-mcq-${el.closest('.question-card').id.split('-')[1]}`);
+        playSound(isCorrect);
+        if (isCorrect) {
+          fbDiv.innerHTML = `<div class="correct-feedback"><i class="fas fa-trophy"></i> ✅ Correct! <br><strong>📖 ${correctEntry.definition}</strong> <br>🇻🇳 ${correctEntry.meaningVi}<br>🔊 IPA: ${correctEntry.ipa}<br>🔁 Synonyms: ${correctEntry.synonyms}</div>`;
+          fbDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else {
+          fbDiv.innerHTML = `<div class="wrong-feedback"><i class="fas fa-lightbulb"></i> ❌ Not quite. Correct: "${correctEntry.definition}"<br>🇻🇳 ${correctEntry.meaningVi} | ${correctEntry.ipa}<br>📚 Synonyms: ${correctEntry.synonyms}</div>`;
+        }
+      });
+    });
+  }
+
+  // ---------- MATCHING (randomized questions & shuffled word bank) ----------
+  let matchingWordsLeft = [];
+  function buildMatching() {
+    let matchWords = ["microbe", "colony", "swallow", "adept", "bizarre", "keep something at bay", "exposure", "allergy", "knack", "absorbing"];
+    matchWords = shuffleArray([...matchWords]); // random order in word bank
+    const container = document.getElementById("matchingSection");
+    let wordBankHtml = `<div class="word-bank-sticky" id="matchingWordBank"><div class="word-bank-title"><i class="fas fa-hand-peace"></i> 🧩 Drag these words (random order)</div><div class="word-bank-grid" id="matchingWordGrid"></div></div>`;
+    let questionsHtml = `<div class="score-board"><i class="fas fa-link"></i> Matching Challenge (shuffled)</div><div id="matchingQuestionsArea"></div>`;
+    container.innerHTML = wordBankHtml + questionsHtml;
+    
+    const questionDefs = {
+      "microbe": "A microscopic organism, especially a bacterium",
+      "colony": "Group of organisms living together",
+      "swallow": "To cause food to go down the throat; also to accept something",
+      "adept": "Very skilled or proficient at something",
+      "bizarre": "Very strange or unusual",
+      "keep something at bay": "To prevent something harmful from approaching or affecting",
+      "exposure": "State of being exposed to a harmful condition",
+      "allergy": "Hypersensitivity reaction of the immune system",
+      "knack": "A special skill or talent",
+      "absorbing": "Extremely interesting or captivating"
+    };
+    let qPairs = matchWords.map(w => ({ word: w, definition: questionDefs[w] }));
+    qPairs = shuffleArray(qPairs); // randomize question order
+    let qHtml = '';
+    qPairs.forEach((pair, idx) => {
+      qHtml += `<div class="question-card" data-correct="${pair.word}">
+        <div class="question-text"><i class="fas fa-quote-left"></i> ${pair.definition}</div>
+        <div class="dropzone" data-expected="${pair.word}" id="matchDrop-${idx}"><span style="color:#a5712c;">✨ Drop word here ✨</span></div>
+        <div class="feedback-area" id="matchFb-${idx}"></div>
+      </div>`;
+    });
+    document.getElementById("matchingQuestionsArea").innerHTML = qHtml;
+    matchingWordsLeft = [...matchWords];
+    renderMatchingWordBank();
+    attachMatchingDragEvents();
+  }
+  function renderMatchingWordBank() {
+    const grid = document.getElementById("matchingWordGrid");
+    if(!grid) return;
+    grid.innerHTML = matchingWordsLeft.map(word => `<div class="drag-word" draggable="true" data-word="${word}">${word}</div>`).join('');
+    const draggables = document.querySelectorAll("#matchingWordGrid .drag-word");
+    draggables.forEach(el => {
+      el.addEventListener('dragstart', handleDragStart);
+      el.addEventListener('dragend', handleDragEnd);
+    });
+  }
+  let draggedWordItem = null;
+  function handleDragStart(e) {
+    draggedWordItem = e.target.closest('.drag-word');
+    if(draggedWordItem) {
+      e.dataTransfer.setData("text/plain", draggedWordItem.dataset.word);
+      draggedWordItem.classList.add('dragging');
+    }
+  }
+  function handleDragEnd(e) {
+    if(draggedWordItem) draggedWordItem.classList.remove('dragging');
+    draggedWordItem = null;
+  }
+  function attachMatchingDragEvents() {
+    const dropZones = document.querySelectorAll("#matchingSection .dropzone");
+    dropZones.forEach(zone => {
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const expectedWord = zone.dataset.expected;
+        const droppedWord = e.dataTransfer.getData("text/plain");
+        if (!droppedWord) return;
+        const parentCard = zone.closest('.question-card');
+        const fbDiv = parentCard.querySelector('.feedback-area');
+        if (zone.innerHTML.includes('matched-word-badge')) {
+          playSound(false);
+          fbDiv.innerHTML = `<div class="wrong-feedback">⚠️ Already matched here!</div>`;
+          return;
+        }
+        if (droppedWord === expectedWord && matchingWordsLeft.includes(expectedWord)) {
+          playSound(true);
+          const entry = wordMap.get(expectedWord.toLowerCase());
+          zone.innerHTML = `<span class="matched-word-badge">✓ ${expectedWord}</span> <span>✔ matched</span>`;
+          fbDiv.innerHTML = `<div class="correct-feedback"><strong>✅ Perfect match!</strong><br>📖 ${entry?.definition || ''}<br>🇻🇳 ${entry?.meaningVi}<br>🔊 ${entry?.ipa}<br>🔁 Synonyms: ${entry?.synonyms}</div>`;
+          matchingWordsLeft = matchingWordsLeft.filter(w => w !== expectedWord);
+          renderMatchingWordBank();
+          attachMatchingDragEvents();
+          zone.classList.add('correct-check');
+          setTimeout(() => zone.classList.remove('correct-check'), 300);
+        } else {
+          playSound(false);
+          const correctEntry = wordMap.get(expectedWord.toLowerCase());
+          fbDiv.innerHTML = `<div class="wrong-feedback">❌ Incorrect match. Expected "${expectedWord}".<br>🇻🇳 ${correctEntry?.meaningVi || ''} | ${correctEntry?.ipa || ''}<br>📖 Definition: ${correctEntry?.definition}</div>`;
+        }
+      });
+    });
+  }
+
+  // ---------- COMPLETION SETS (randomized sentences & shuffled word banks) ----------
+  const completionSets = [
+    { title: "Set 1: Microbes & Resilience", words: ["microbe", "bacteria", "outlive", "invisible", "ubiquitous", "inhabit", "peril", "colony", "immune", "tolerance"], 
+      sentences: [ "The human gut is home to trillions of ______ that aid digestion.", "Despite being ______ to the naked eye, microbes shape our ecosystem.", "Antibiotics help the body become ______ to bacterial infections.", "Some extremophile organisms can ______ harsh volcanic conditions.", "A single ______ of ants can consist of millions of individuals.", "Pathogens represent a serious ______ to global health.", "Plastic pollution has become ______ across oceans and soil.", "Developing a high ______ to stress is essential for mental well-being.", "Microscopic life forms ______ almost every corner of the planet.", "Certain species can ______ others by adapting faster to climate shifts." ],
+      correctMap: ["bacteria","invisible","immune","inhabit","colony","peril","ubiquitous","tolerance","inhabit","outlive"] },
+    { title: "Set 2: Human Skills & Danger", words: ["adept", "bizarre", "be teeming with", "keep something at bay", "exposure", "allergy", "appealing", "knack", "manipulate", "swallow"],
+      sentences: [ "She has a natural ______ for learning languages effortlessly.", "Prolonged ______ to UV rays can damage skin cells.", "His ______ behavior raised suspicion among colleagues.", "The rainforests ______ exotic wildlife.", "To ______ a complex system requires strategic thinking.", "A good moisturizer helps ______ dryness ______.", "He is ______ at playing multiple musical instruments.", "A peanut ______ can be life-threatening for some individuals.", "The idea of space tourism seems highly ______ to millennials.", "It’s hard to ______ bitter pills without water." ],
+      correctMap: ["knack","exposure","bizarre","be teeming with","manipulate","keep something at bay","adept","allergy","appealing","swallow"] },
+    { title: "Set 3: Social & Environmental", words: ["multitude", "absorbing", "colony", "peril", "ubiquitous", "immune", "manipulate", "tolerance", "inhabit", "outlive"],
+      sentences: [ "A ______ of fans gathered at the stadium entrance.", "This novel is so ______ I finished it in one night.", "The Martian landscape seems barren, yet microbes might ______ beneath the surface.", "Ancient structures can ______ modern cities if well preserved.", "Social media algorithms ______ user behavior subtly.", "Cultural ______ is vital for a harmonious society.", "Penguins form a dense ______ during breeding season.", "The hikers ignored warnings and put themselves in grave ______.", "Smartphones have become ______ in daily routines.", "Vaccination helps the body build ______ responses." ],
+      correctMap: ["multitude","absorbing","inhabit","outlive","manipulate","tolerance","colony","peril","ubiquitous","immune"] },
+    { title: "Set 4: Advanced Phenomena", words: ["bacteria", "be teeming with", "invisible", "allergy", "knack", "adept", "bizarre", "exposure", "keep something at bay", "appealing"],
+      sentences: [ "High sugar levels can feed harmful ______ in the mouth.", "The abandoned garden ______ wildflowers and insects.", "Microplastics are nearly ______ pollutants.", "She has a rare ______ for solving puzzles.", "He proved ______ at crisis negotiation.", "The plot of the film was delightfully ______.", "Frequent ______ to allergens can worsen symptoms.", "Drinking herbal tea may help ______ colds ______.", "The job offer was financially ______.", "A severe ______ to dust can restrict outdoor activities." ],
+      correctMap: ["bacteria","be teeming with","invisible","knack","adept","bizarre","exposure","keep something at bay","appealing","allergy"] }
+  ];
+
+  function buildCompletion(sectionId, setIndex) {
+    const set = completionSets[setIndex];
+    // Shuffle sentences & corresponding correctMap together
+    let combined = set.sentences.map((sent, i) => ({ sentence: sent, correct: set.correctMap[i] }));
+    combined = shuffleArray(combined);
+    const shuffledSentences = combined.map(item => item.sentence);
+    const shuffledCorrectMap = combined.map(item => item.correct);
+    // Shuffle word bank order
+    let usedWords = shuffleArray([...set.words]);
+    
+    const container = document.getElementById(sectionId);
+    let wordBankHtml = `<div class="word-bank-sticky" id="compBank-${setIndex}"><div class="word-bank-title"><i class="fas fa-cube"></i> 📦 ${set.title} (randomized box)</div><div class="word-bank-grid" id="compGrid-${setIndex}"></div></div>`;
+    let sentencesHtml = `<div class="score-board" id="compScore-${setIndex}">⭐ Score: 0 / ${shuffledSentences.length}</div><div id="compSentences-${setIndex}"></div>`;
+    container.innerHTML = wordBankHtml + sentencesHtml;
+    
+    const sentenceContainer = document.getElementById(`compSentences-${setIndex}`);
+    let sHtml = '';
+    shuffledSentences.forEach((sent, idx) => {
+      const correctWord = shuffledCorrectMap[idx];
+      sHtml += `<div class="question-card complete-sentence" data-sentidx="${idx}" data-correct="${correctWord}">
+        <div class="question-text">${idx+1}. ${sent}</div>
+        <div class="dropzone" id="compDrop-${setIndex}-${idx}" data-expected="${correctWord}"><span style="color:#b45f1b;">⬅️ drag & drop answer here</span></div>
+        <div class="feedback-area" id="compFb-${setIndex}-${idx}"></div>
+      </div>`;
+    });
+    sentenceContainer.innerHTML = sHtml;
+    
+    function renderWordBank() {
+      const grid = document.getElementById(`compGrid-${setIndex}`);
+      if(!grid) return;
+      grid.innerHTML = usedWords.map(w => `<div class="drag-word" draggable="true" data-word="${w}">${w}</div>`).join('');
+      document.querySelectorAll(`#compGrid-${setIndex} .drag-word`).forEach(el => {
+        el.addEventListener('dragstart', (e) => { e.dataTransfer.setData("text/plain", el.dataset.word); el.classList.add('dragging'); });
+        el.addEventListener('dragend', (e) => { el.classList.remove('dragging'); });
+      });
+    }
+    renderWordBank();
+    let score = 0;
+    let answered = new Array(shuffledSentences.length).fill(false);
+    function updateScore() { document.getElementById(`compScore-${setIndex}`).innerHTML = `⭐ Score: ${score} / ${shuffledSentences.length}`; }
+    for(let i=0; i<shuffledSentences.length; i++) {
+      const dropZone = document.getElementById(`compDrop-${setIndex}-${i}`);
+      const expected = dropZone.dataset.expected;
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if(answered[i]) { playSound(false); document.getElementById(`compFb-${setIndex}-${i}`).innerHTML = `<div class="wrong-feedback">Already completed!</div>`; return; }
+        const droppedWord = e.dataTransfer.getData("text/plain");
+        if(!droppedWord) return;
+        if(droppedWord === expected && usedWords.includes(expected)) {
+          playSound(true);
+          const entry = wordMap.get(expected.toLowerCase());
+          usedWords = usedWords.filter(w => w !== expected);
+          renderWordBank();
+          answered[i] = true;
+          score++;
+          updateScore();
+          dropZone.innerHTML = `<span class="matched-word-badge">✔ ${expected}</span> <span>✓ correct</span>`;
+          const fbDiv = document.getElementById(`compFb-${setIndex}-${i}`);
+          fbDiv.innerHTML = `<div class="correct-feedback"><strong>✅ Correct!</strong> 📖 ${entry?.definition || ''}<br>🇻🇳 ${entry?.meaningVi || ''}<br>🔊 ${entry?.ipa || ''}<br>📌 Synonyms: ${entry?.synonyms || ''}</div>`;
+          dropZone.classList.add('correct-check');
+          setTimeout(() => dropZone.classList.remove('correct-check'), 300);
+        } else {
+          playSound(false);
+          const correctEntry = wordMap.get(expected.toLowerCase());
+          document.getElementById(`compFb-${setIndex}-${i}`).innerHTML = `<div class="wrong-feedback">❌ Wrong. Expected "${expected}". ${correctEntry ? `Meaning: ${correctEntry.meaningVi} / ${correctEntry.ipa}` : ''}</div>`;
+        }
+      });
+    }
+  }
+
+  // navigation
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active-section'));
+    document.getElementById(sectionId + 'Section').classList.add('active-section');
+    document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.type-btn[data-section="${sectionId}"]`).classList.add('active');
+  }
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sec = btn.dataset.section;
+      showSection(sec);
+      if(sec === 'mcq') buildMCQ();
+      if(sec === 'matching') buildMatching();
+      if(sec === 'comp1') buildCompletion('comp1Section', 0);
+      if(sec === 'comp2') buildCompletion('comp2Section', 1);
+      if(sec === 'comp3') buildCompletion('comp3Section', 2);
+      if(sec === 'comp4') buildCompletion('comp4Section', 3);
+    });
+  });
+  // initial render (all randomized on first load)
+  buildMCQ();
+  buildMatching();
+  buildCompletion('comp1Section', 0);
+  buildCompletion('comp2Section', 1);
+  buildCompletion('comp3Section', 2);
+  buildCompletion('comp4Section', 3);
+</script>
+</body>
+</html>
